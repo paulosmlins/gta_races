@@ -39,7 +39,7 @@ export default function RaceList({ races, selectedId, onSelect }: Props) {
               /* Clicking the already-selected race clears it (back to all races). */
               onClick={() => onSelect(selected ? null : race)}
               className={
-                "flex w-full flex-col gap-1 border-b border-neutral-900 px-4 py-3 text-left transition-colors " +
+                "flex w-full flex-col gap-1 border-b border-neutral-800 px-4 py-3 text-left transition-colors " +
                 (selected ? "bg-brand-500/10" : "hover:bg-neutral-900")
               }
             >

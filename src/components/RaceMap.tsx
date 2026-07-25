@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import type { Race } from "../lib/types";
 import { GTA, GTA_CRS, MAP_BOUNDS, MAP_IMAGE_URL, mapToLatLng, latLngToGta } from "../lib/gta";
+import { OVERLAYS, overlayBounds } from "../lib/overlays";
 
 interface Props {
   race: Race | null;
@@ -23,6 +24,12 @@ const ROUTE_COLOR = "#1e3a5f"; // navy, same as the original
 
 // Distance (in map units) within which a map click grabs nearby race starts.
 const CLICK_RADIUS = 25;
+
+// Everything the map frames: the vanilla atlas plus every expansion overlay.
+const VIEW_BOUNDS = OVERLAYS.reduce(
+  (b, o) => b.extend(L.latLngBounds(overlayBounds(o))),
+  L.latLngBounds(MAP_BOUNDS),
+);
 
 function dist(a: { x: number; y: number }, b: { x: number; y: number }): number {
   return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
@@ -72,7 +79,14 @@ export default function RaceMap({ race, races, onSelect, onClear }: Props) {
     img.on("load", () => setLoaded(true));
     img.on("error", () => setLoaded(true));
     img.addTo(map);
-    map.fitBounds(MAP_BOUNDS);
+
+    // Map expansions (Roxwood): always on, drawn over the vanilla atlas. Their
+    // water is transparent, so only the added landmass shows.
+    for (const o of OVERLAYS) {
+      L.imageOverlay(o.url, overlayBounds(o), { opacity: 1, interactive: false }).addTo(map);
+    }
+
+    map.fitBounds(VIEW_BOUNDS);
 
     // Live X/Y readout — matches the in-game GTA V coordinates.
     map.on("mousemove", (e) => setCoords(latLngToGta(e.latlng.lat, e.latlng.lng)));
@@ -132,7 +146,7 @@ export default function RaceMap({ race, races, onSelect, onClear }: Props) {
     starts.clearLayers();
     if (race) return; // a race is selected -> show its route instead
 
-    map.fitBounds(MAP_BOUNDS); // full view so every blip is visible
+    map.fitBounds(VIEW_BOUNDS); // full view so every blip is visible
 
     const flagIcon = L.divIcon({
       className: "",

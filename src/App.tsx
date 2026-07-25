@@ -53,15 +53,35 @@ export default function App() {
 
   return (
     <div className="flex h-screen flex-col bg-neutral-950">
-      <header className="flex items-center justify-between border-b border-neutral-800 px-5 py-3">
+      <header className="flex flex-wrap items-center gap-3 border-b border-neutral-700 px-5 py-2.5">
         <div className="flex items-baseline gap-2">
           <h1 className="text-lg font-bold tracking-tight text-brand-400">GTA V</h1>
           <span className="text-sm text-neutral-400">Corridas</span>
         </div>
+
+        <Filters
+          query={query}
+          onQuery={setQuery}
+          typeFilter={typeFilter}
+          onTypeFilter={setTypeFilter}
+          counts={counts}
+        />
+
+        {selected && (
+          <button
+            onClick={() => setSelected(null)}
+            title="Mostrar todas as corridas (Esc)"
+            className="rounded-lg bg-brand-500/15 px-3 py-1.5 text-xs font-medium text-brand-300
+                       transition-colors hover:bg-brand-500 hover:text-neutral-950"
+          >
+            ✕ Limpar seleção
+          </button>
+        )}
+
         {source && (
           <span
             className={
-              "rounded-full px-2.5 py-1 text-[11px] font-medium " +
+              "ml-auto rounded-full px-2.5 py-1 text-[11px] font-medium " +
               (source === "live"
                 ? "bg-emerald-500/15 text-emerald-400"
                 : "bg-brand-500/15 text-brand-400")
@@ -74,14 +94,7 @@ export default function App() {
 
       <div className="flex min-h-0 flex-1">
         {/* Sidebar */}
-        <aside className="flex w-[420px] shrink-0 flex-col border-r border-neutral-800 bg-neutral-950">
-          <Filters
-            query={query}
-            onQuery={setQuery}
-            typeFilter={typeFilter}
-            onTypeFilter={setTypeFilter}
-            counts={counts}
-          />
+        <aside className="flex w-[380px] shrink-0 flex-col border-r border-neutral-700 bg-neutral-950">
           {loading ? (
             <div className="p-6 text-center text-sm text-neutral-500">Carregando…</div>
           ) : error ? (
@@ -93,18 +106,8 @@ export default function App() {
               onSelect={setSelected}
             />
           )}
-          <div className="flex items-center justify-between gap-2 border-t border-neutral-900 px-4 py-2 text-[11px] text-neutral-600">
-            <span>
-              {filtered.length} de {races.length} corridas
-            </span>
-            {selected && (
-              <button
-                onClick={() => setSelected(null)}
-                className="rounded px-1.5 py-0.5 font-medium text-brand-400 transition-colors hover:bg-brand-500/10 hover:text-brand-300"
-              >
-                Limpar seleção
-              </button>
-            )}
+          <div className="border-t border-neutral-800 px-4 py-2 text-[11px] text-neutral-500">
+            {filtered.length} de {races.length} corridas
           </div>
         </aside>
 
