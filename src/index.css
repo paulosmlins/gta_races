@@ -1,6 +1,15 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+/* Brand palette — pink, built around #F03880 */
+@theme {
+  --color-brand-300: #f77aa8;
+  --color-brand-400: #f4568f;
+  --color-brand-500: #f03880;
+  --color-brand-600: #d51f66;
+  --color-brand-700: #ad154f;
+}
+
 html,
 body,
 #root {
@@ -25,7 +34,7 @@ body {
   cursor: pointer;
 }
 
-/* Start-blip hover tooltip (from the original Cidade Alta map) */
+/* Start-blip hover tooltip (from the original map) */
 .leaflet-tooltip.race-tooltip {
   background: rgba(15, 15, 25, 0.95);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -55,7 +64,7 @@ body {
   text-transform: capitalize;
 }
 
-/* Numbered checkpoint marker (from the original Cidade Alta map) */
+/* Numbered checkpoint marker (from the original map) */
 .cp-icon {
   display: flex;
   align-items: center;

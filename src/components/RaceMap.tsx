@@ -7,9 +7,10 @@ interface Props {
   race: Race | null;
   races: Race[];
   onSelect: (race: Race) => void;
+  onClear: () => void;
 }
 
-// Flag icon for race-start blips (verbatim from the original Cidade Alta map:
+// Flag icon for race-start blips (verbatim from the original map:
 // navy outline, no fill).
 const FLAG_SVG =
   '<svg class="flag-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" ' +
@@ -27,7 +28,7 @@ function dist(a: { x: number; y: number }, b: { x: number; y: number }): number 
   return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
 }
 
-export default function RaceMap({ race, races, onSelect }: Props) {
+export default function RaceMap({ race, races, onSelect, onClear }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
@@ -49,7 +50,7 @@ export default function RaceMap({ race, races, onSelect }: Props) {
     toastTimer.current = window.setTimeout(() => setToast(null), 1800);
   };
 
-  // Init map once — mirrors the official Cidade Alta map setup.
+  // Init map once — mirrors the official map setup.
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
 
@@ -211,6 +212,22 @@ export default function RaceMap({ race, races, onSelect }: Props) {
       {!loaded && (
         <div className="absolute inset-0 z-[2000] flex items-center justify-center bg-[#0fa8d2]">
           <div className="h-9 w-9 animate-spin rounded-full border-[3px] border-white/10 border-t-white/60" />
+        </div>
+      )}
+
+      {/* Selected race banner + clear button (back to all races) */}
+      {race && (
+        <div className="absolute right-3 top-3 z-[1000] flex items-center gap-2 rounded-lg bg-neutral-900/90 px-3 py-1.5 text-sm shadow-lg backdrop-blur">
+          <span className="max-w-[220px] truncate font-medium text-brand-400">{race.name}</span>
+          <button
+            onClick={onClear}
+            title="Mostrar todas as corridas (Esc)"
+            aria-label="Limpar corrida selecionada"
+            className="rounded-md bg-brand-500/15 px-2 py-0.5 text-xs font-medium text-brand-300
+                       transition-colors hover:bg-brand-500 hover:text-neutral-950"
+          >
+            ✕ Limpar
+          </button>
         </div>
       )}
 

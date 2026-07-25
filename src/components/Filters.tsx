@@ -26,7 +26,7 @@ export default function Filters({ query, onQuery, typeFilter, onTypeFilter, coun
           placeholder="Pesquisar corrida pelo nome…"
           className="w-full rounded-lg border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm
                      text-neutral-100 placeholder-neutral-500 outline-none
-                     focus:border-amber-500/60 focus:ring-1 focus:ring-amber-500/40"
+                     focus:border-brand-500/60 focus:ring-1 focus:ring-brand-500/40"
         />
         {query && (
           <button
@@ -49,7 +49,7 @@ export default function Filters({ query, onQuery, typeFilter, onTypeFilter, coun
               className={
                 "flex-1 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors " +
                 (active
-                  ? "bg-amber-500 text-neutral-950"
+                  ? "bg-brand-500 text-neutral-950"
                   : "bg-neutral-900 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200")
               }
             >

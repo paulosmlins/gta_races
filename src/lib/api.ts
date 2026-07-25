@@ -29,7 +29,7 @@ function normalize(raw: unknown): Race[] {
       laps: Number(r.laps ?? 1),
       active: Boolean(r.active),
       // Re-scale raw API coords into the map's coordinate frame (same
-      // transform the official Cidade Alta map applies).
+      // transform the official map applies).
       checkpoints: Array.isArray(r.checkpoints)
         ? r.checkpoints.map((c: { x: number; y: number }) => rawToMap(c.x, c.y))
         : [],

@@ -2,7 +2,7 @@ import L from "leaflet";
 import mapImageUrl from "../assets/mapa.webp";
 
 /**
- * GTA V / Cidade Alta map calibration.
+ * GTA V map calibration.
  *
  * Reverse-engineered 1:1 from the official interceptor.cidadealta.gg map
  * (their /gta-map.html iframe). The base map is a single 8192x8192 image

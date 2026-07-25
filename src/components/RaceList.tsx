@@ -3,7 +3,7 @@ import type { Race } from "../lib/types";
 interface Props {
   races: Race[];
   selectedId: string | null;
-  onSelect: (race: Race) => void;
+  onSelect: (race: Race | null) => void;
 }
 
 function TypeBadge({ type }: { type: Race["type"] }) {
@@ -36,17 +36,18 @@ export default function RaceList({ races, selectedId, onSelect }: Props) {
         return (
           <li key={race.id}>
             <button
-              onClick={() => onSelect(race)}
+              /* Clicking the already-selected race clears it (back to all races). */
+              onClick={() => onSelect(selected ? null : race)}
               className={
                 "flex w-full flex-col gap-1 border-b border-neutral-900 px-4 py-3 text-left transition-colors " +
-                (selected ? "bg-amber-500/10" : "hover:bg-neutral-900")
+                (selected ? "bg-brand-500/10" : "hover:bg-neutral-900")
               }
             >
               <div className="flex items-center justify-between gap-2">
                 <span
                   className={
                     "truncate text-sm font-medium " +
-                    (selected ? "text-amber-400" : "text-neutral-100")
+                    (selected ? "text-brand-400" : "text-neutral-100")
                   }
                 >
                   {race.name}
