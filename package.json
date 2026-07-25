@@ -5,9 +5,7 @@
   "type": "module",
   "scripts": {
     "fetch": "node scripts/fetch-races.mjs",
-    "predev": "node scripts/fetch-races.mjs",
     "dev": "vite",
-    "prebuild": "node scripts/fetch-races.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview"
   },

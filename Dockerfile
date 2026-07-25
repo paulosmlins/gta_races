@@ -6,8 +6,8 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-# `prebuild` pulls the live races API into public/races.json; it falls back to
-# the committed snapshot when the network is unavailable during the build.
+# Fully offline build: the committed snapshot at data/races.json is inlined
+# into the bundle, so no external API is contacted here or at runtime.
 RUN npm run build
 
 # --- serve ---

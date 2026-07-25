@@ -1,12 +1,12 @@
-// Build-time: pull the live races API and write a backup snapshot to
-// public/races.json. Runs automatically before `dev` and `build`. If the API
-// is unreachable and a backup already exists, keep the existing backup.
+// Manual refresh only (`npm run fetch`). Nothing else touches the live API:
+// dev and build read the snapshot at data/races.json, which the Vite plugin
+// inlines into the bundle. Run this by hand when the dataset needs updating.
 import { mkdir, writeFile, access } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const API = "https://interceptor.cidadealta.gg/api/public/races";
-const OUT = resolve(dirname(fileURLToPath(import.meta.url)), "../public/races.json");
+const OUT = resolve(dirname(fileURLToPath(import.meta.url)), "../data/races.json");
 
 async function main() {
   await mkdir(dirname(OUT), { recursive: true });
@@ -16,7 +16,7 @@ async function main() {
     const data = await res.json();
     if (!Array.isArray(data) || data.length === 0) throw new Error("empty payload");
     await writeFile(OUT, JSON.stringify(data, null, 2));
-    console.log(`[fetch-races] saved ${data.length} races -> public/races.json`);
+    console.log(`[fetch-races] saved ${data.length} races -> data/races.json`);
   } catch (err) {
     try {
       await access(OUT);

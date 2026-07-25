@@ -7,7 +7,6 @@ import RaceMap from "./components/RaceMap";
 
 export default function App() {
   const [races, setRaces] = useState<Race[]>([]);
-  const [source, setSource] = useState<"live" | "backup" | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -17,11 +16,8 @@ export default function App() {
 
   useEffect(() => {
     loadRaces()
-      .then(({ races, source }) => {
-        setRaces(races);
-        setSource(source);
-      })
-      .catch((e) => setError(String(e)))
+      .then(({ races }) => setRaces(races))
+      .catch(() => setError("Falha ao carregar as corridas."))
       .finally(() => setLoading(false));
   }, []);
 
@@ -78,18 +74,6 @@ export default function App() {
           </button>
         )}
 
-        {source && (
-          <span
-            className={
-              "ml-auto rounded-full px-2.5 py-1 text-[11px] font-medium " +
-              (source === "live"
-                ? "bg-emerald-500/15 text-emerald-400"
-                : "bg-brand-500/15 text-brand-400")
-            }
-          >
-            {source === "live" ? "● API ao vivo" : "● Backup local"}
-          </span>
-        )}
       </header>
 
       <div className="flex min-h-0 flex-1">

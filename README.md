@@ -14,30 +14,38 @@ traçado das corridas no mapa do GTA V (Leaflet).
 - Lista de corridas na esquerda, mapa na direita.
 - Filtro por **nome** (busca) e por **tipo** (Todas / Lap / Sprint).
 - Ao selecionar, desenha o traçado + checkpoints (largada verde, chegada vermelha).
-- **API própria com fallback:** busca a API ao vivo; se falhar (CORS/offline),
-  cai automaticamente para o backup local `public/races.json`.
-- **Backup JSON** gerado em build-time por `scripts/fetch-races.mjs`.
+- **Dados embutidos no bundle:** nenhuma requisição em runtime — o dataset não
+  aparece na aba Network nem no console.
 
 ## Rodar
 
 ```bash
 npm install
-npm run dev      # gera backup + sobe dev server (proxy resolve CORS)
+npm run dev
 ```
 
 Build de produção:
 
 ```bash
-npm run build    # gera backup + tsc + vite build
+npm run build
 npm run preview
 ```
 
 ## Fonte de dados
 
-API: `https://interceptor.cidadealta.gg/api/public/races`
+O snapshot fica em `data/races.json` (fora de `public/`, portanto nunca servido
+como arquivo). No build, o plugin `inline-races` (em `vite.config.ts`) faz
+minify → gzip → máscara XOR → base64 e injeta o resultado como módulo virtual
+`virtual:races-blob`. O runtime desfaz isso em memória (`src/lib/api.ts`).
 
-- Em **dev**, é acessada via proxy do Vite (`/api/races`) para evitar CORS.
-- Em **produção**, tenta direto; se bloquear, usa o backup local.
+A máscara é ofuscação, não criptografia: mantém o JSON fora de leitura casual no
+bundle, mas quem inspecionar o código consegue reverter.
+
+Atualizar o snapshot (único ponto que toca a API do CDA, e só manualmente):
+
+```bash
+npm run fetch    # GET https://interceptor.cidadealta.gg/api/public/races -> data/races.json
+```
 
 ## Calibração do mapa
 

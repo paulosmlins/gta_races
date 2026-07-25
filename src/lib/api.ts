@@ -1,21 +1,15 @@
 import type { Race } from "./types";
 import { rawToMap } from "./gta";
+import { BLOB, MASK } from "virtual:races-blob";
 
 /**
- * Load races with graceful fallback:
- *   1. dev:  hit the Vite proxy at /api/races (dodges browser CORS)
- *   2. prod: try the live API directly
- *   3. fail: fall back to the bundled backup snapshot at /races.json
+ * Race data is baked into the bundle as a masked blob (see the `inline-races`
+ * plugin in vite.config.ts). Nothing is fetched at runtime: no request hits the
+ * network panel and no payload is echoed to the console.
  */
-const LIVE = import.meta.env.DEV
-  ? "/api/races"
-  : "https://interceptor.cidadealta.gg/api/public/races";
-
-const BACKUP = "/races.json";
 
 export interface LoadResult {
   races: Race[];
-  source: "live" | "backup";
 }
 
 function normalize(raw: unknown): Race[] {
@@ -28,24 +22,31 @@ function normalize(raw: unknown): Race[] {
       type: r.type === "sprint" ? "sprint" : "laps",
       laps: Number(r.laps ?? 1),
       active: Boolean(r.active),
-      // Re-scale raw API coords into the map's coordinate frame (same
-      // transform the official map applies).
+      // Re-scale raw coords into the map's coordinate frame (same transform
+      // the official map applies).
       checkpoints: Array.isArray(r.checkpoints)
         ? r.checkpoints.map((c: { x: number; y: number }) => rawToMap(c.x, c.y))
         : [],
     }));
 }
 
-export async function loadRaces(): Promise<LoadResult> {
-  try {
-    const res = await fetch(LIVE, { headers: { Accept: "application/json" } });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const races = normalize(await res.json());
-    if (races.length === 0) throw new Error("empty payload");
-    return { races, source: "live" };
-  } catch (err) {
-    console.warn("[api] live fetch failed, using backup:", err);
-    const res = await fetch(BACKUP);
-    return { races: normalize(await res.json()), source: "backup" };
+/** base64 -> unmask -> gunzip -> JSON. */
+async function unpack(): Promise<unknown> {
+  const bin = atob(BLOB);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i) ^ MASK[i % MASK.length];
   }
+
+  const stream = new Blob([bytes])
+    .stream()
+    .pipeThrough(new DecompressionStream("gzip"));
+  return JSON.parse(await new Response(stream).text());
+}
+
+let cache: Promise<LoadResult> | null = null;
+
+export function loadRaces(): Promise<LoadResult> {
+  cache ??= unpack().then((data) => ({ races: normalize(data) }));
+  return cache;
 }
