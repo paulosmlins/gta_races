@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #0a0a0b;
+  color: #e5e7eb;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Map water background (matches the original map image edges) */
+.leaflet-container {
+  background: #0fa8d2;
+}
+
+/* Race-start flag blip */
+.flag-icon {
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  cursor: pointer;
+}
+
+/* Start-blip hover tooltip (from the original Cidade Alta map) */
+.leaflet-tooltip.race-tooltip {
+  background: rgba(15, 15, 25, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  font-size: 12px;
+  color: #fff;
+  min-width: 140px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+.leaflet-tooltip.race-tooltip::before {
+  display: none;
+}
+.race-tooltip .race-name {
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.race-tooltip .race-info {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  display: flex;
+  gap: 8px;
+}
+.race-tooltip .race-type {
+  text-transform: capitalize;
+}
+
+/* Numbered checkpoint marker (from the original Cidade Alta map) */
+.cp-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  font: bold 10px/1 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+/* Thin dark scrollbar for the race list */
+.race-scroll::-webkit-scrollbar {
+  width: 8px;
+}
+.race-scroll::-webkit-scrollbar-thumb {
+  background: #2a2a2e;
+  border-radius: 4px;
+}
+.race-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
