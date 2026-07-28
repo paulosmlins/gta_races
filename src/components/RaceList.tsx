@@ -4,6 +4,8 @@ interface Props {
   races: Race[];
   selectedId: string | null;
   onSelect: (race: Race | null) => void;
+  /** Reports the race under the cursor so the map can highlight its blip. */
+  onHover: (id: string | null) => void;
 }
 
 function TypeBadge({ type }: { type: Race["type"] }) {
@@ -20,7 +22,7 @@ function TypeBadge({ type }: { type: Race["type"] }) {
   );
 }
 
-export default function RaceList({ races, selectedId, onSelect }: Props) {
+export default function RaceList({ races, selectedId, onSelect, onHover }: Props) {
   if (races.length === 0) {
     return (
       <div className="p-6 text-center text-sm text-neutral-500">
@@ -30,7 +32,7 @@ export default function RaceList({ races, selectedId, onSelect }: Props) {
   }
 
   return (
-    <ul className="race-scroll flex-1 overflow-y-auto">
+    <ul className="race-scroll flex-1 overflow-y-auto" onMouseLeave={() => onHover(null)}>
       {races.map((race) => {
         const selected = race.id === selectedId;
         return (
@@ -38,6 +40,9 @@ export default function RaceList({ races, selectedId, onSelect }: Props) {
             <button
               /* Clicking the already-selected race clears it (back to all races). */
               onClick={() => onSelect(selected ? null : race)}
+              onMouseEnter={() => onHover(race.id)}
+              onFocus={() => onHover(race.id)}
+              onBlur={() => onHover(null)}
               className={
                 "flex w-full flex-col gap-1 border-b border-neutral-800 px-4 py-3 text-left transition-colors " +
                 (selected ? "bg-brand-500/10" : "hover:bg-neutral-900")

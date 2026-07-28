@@ -3,10 +3,13 @@ import L from "leaflet";
 import type { Race } from "../lib/types";
 import { GTA, GTA_CRS, MAP_BOUNDS, MAP_IMAGE_URL, mapToLatLng, latLngToGta } from "../lib/gta";
 import { OVERLAYS, overlayBounds } from "../lib/overlays";
+import RaceCard from "./RaceCard";
 
 interface Props {
   race: Race | null;
   races: Race[];
+  /** Race hovered in the sidebar — its start blip gets highlighted. */
+  hoveredId: string | null;
   onSelect: (race: Race) => void;
   onClear: () => void;
 }
@@ -35,11 +38,16 @@ function dist(a: { x: number; y: number }, b: { x: number; y: number }): number 
   return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
 }
 
-export default function RaceMap({ race, races, onSelect, onClear }: Props) {
+export default function RaceMap({ race, races, hoveredId, onSelect, onClear }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const startsRef = useRef<L.LayerGroup | null>(null);
+  // Start blips by race id, so sidebar hover can highlight one directly.
+  const blipsRef = useRef(new Map<string, L.Marker>());
+  // View to restore when the selection is cleared.
+  const savedViewRef = useRef<{ center: L.LatLng; zoom: number } | null>(null);
+  const prevRaceRef = useRef<Race | null>(null);
   // Keep latest props without re-running the init effect.
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
@@ -144,12 +152,11 @@ export default function RaceMap({ race, races, onSelect, onClear }: Props) {
     if (!map || !starts) return;
 
     starts.clearLayers();
+    blipsRef.current.clear();
     if (race) return; // a race is selected -> show its route instead
 
-    map.fitBounds(VIEW_BOUNDS); // full view so every blip is visible
-
     const flagIcon = L.divIcon({
-      className: "",
+      className: "flag-blip",
       html: FLAG_SVG,
       iconSize: [28, 28],
       iconAnchor: [4, 28],
@@ -167,7 +174,7 @@ export default function RaceMap({ race, races, onSelect, onClear }: Props) {
         `<span>${r.checkpoints.length} CPs</span>` +
         `</div>`;
 
-      L.marker(mapToLatLng(start.x, start.y), { icon: flagIcon })
+      const marker = L.marker(mapToLatLng(start.x, start.y), { icon: flagIcon })
         .bindTooltip(tooltip, {
           className: "race-tooltip",
           direction: "top",
@@ -179,8 +186,19 @@ export default function RaceMap({ race, races, onSelect, onClear }: Props) {
           onSelectRef.current(r);
         })
         .addTo(starts);
+
+      blipsRef.current.set(r.id, marker);
     });
   }, [race, races]);
+
+  // Highlight the blip of the race hovered in the sidebar.
+  useEffect(() => {
+    if (!hoveredId) return;
+    const el = blipsRef.current.get(hoveredId)?.getElement();
+    if (!el) return;
+    el.classList.add("is-highlighted");
+    return () => el.classList.remove("is-highlighted");
+  }, [hoveredId, races, race]);
 
   // Draw the selected race (route line + numbered checkpoints).
   useEffect(() => {
@@ -189,7 +207,23 @@ export default function RaceMap({ race, races, onSelect, onClear }: Props) {
     if (!map || !layer) return;
 
     layer.clearLayers();
-    if (!race || race.checkpoints.length === 0) return;
+
+    const hadRace = prevRaceRef.current !== null;
+    prevRaceRef.current = race;
+
+    if (!race || race.checkpoints.length === 0) {
+      // Selection cleared: put the map back where it was before we zoomed in.
+      if (hadRace && savedViewRef.current) {
+        map.setView(savedViewRef.current.center, savedViewRef.current.zoom);
+        savedViewRef.current = null;
+      }
+      return;
+    }
+
+    // Remember the pre-selection view once, so nested selections don't stack.
+    if (!hadRace) {
+      savedViewRef.current = { center: map.getCenter(), zoom: map.getZoom() };
+    }
 
     const isLaps = race.type === "laps";
     const latlngs = race.checkpoints.map((c) => mapToLatLng(c.x, c.y) as [number, number]);
@@ -229,21 +263,8 @@ export default function RaceMap({ race, races, onSelect, onClear }: Props) {
         </div>
       )}
 
-      {/* Selected race banner + clear button (back to all races) */}
-      {race && (
-        <div className="absolute right-3 top-3 z-[1000] flex items-center gap-2 rounded-lg bg-neutral-900/90 px-3 py-1.5 text-sm shadow-lg backdrop-blur">
-          <span className="max-w-[220px] truncate font-medium text-brand-400">{race.name}</span>
-          <button
-            onClick={onClear}
-            title="Mostrar todas as corridas (Esc)"
-            aria-label="Limpar corrida selecionada"
-            className="rounded-md bg-brand-500/15 px-2 py-0.5 text-xs font-medium text-brand-300
-                       transition-colors hover:bg-brand-500 hover:text-neutral-950"
-          >
-            ✕ Limpar
-          </button>
-        </div>
-      )}
+      {/* Selected race details + close button (back to all races) */}
+      {race && <RaceCard race={race} onClose={onClear} />}
 
       {/* Live in-game coordinate readout */}
       <div className="pointer-events-none absolute bottom-2 left-2 z-[1000] rounded-md bg-black/75 px-3 py-1.5 font-mono text-xs text-white tabular-nums">

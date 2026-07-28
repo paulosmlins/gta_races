@@ -13,6 +13,7 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
   const [selected, setSelected] = useState<Race | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   useEffect(() => {
     loadRaces()
@@ -88,6 +89,7 @@ export default function App() {
               races={filtered}
               selectedId={selected?.id ?? null}
               onSelect={setSelected}
+              onHover={setHoveredId}
             />
           )}
           <div className="border-t border-neutral-800 px-4 py-2 text-[11px] text-neutral-500">
@@ -100,6 +102,7 @@ export default function App() {
           <RaceMap
             race={selected}
             races={filtered}
+            hoveredId={hoveredId}
             onSelect={setSelected}
             onClear={() => setSelected(null)}
           />

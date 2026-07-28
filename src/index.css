@@ -32,6 +32,20 @@ body {
 .flag-icon {
   filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
   cursor: pointer;
+  transform-origin: 4px 28px; /* matches iconAnchor, so it grows from the pin tip */
+  transition:
+    transform 0.15s ease-out,
+    stroke 0.15s ease-out;
+}
+
+/* Blip of the race hovered in the sidebar: brand pink, scaled up, on top. */
+.flag-blip.is-highlighted {
+  z-index: 1200 !important;
+}
+.flag-blip.is-highlighted .flag-icon {
+  stroke: #f03880;
+  transform: scale(1.7);
+  filter: drop-shadow(0 3px 8px rgba(240, 56, 128, 0.65));
 }
 
 /* Start-blip hover tooltip (from the original map) */
